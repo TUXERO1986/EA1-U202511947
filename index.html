@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConectaEventos — Plataforma HCI de Eventos, Oportunidades y Talento</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- =====================================================================
+       BARRA DE NAVEGACIÓN SUPERIOR (SIN LISTADO A LA IZQUIERDA)
+       Principios: Consistencia, Mapeo, Múltiples puertas de entrada
+  ====================================================================== -->
+  <header class="topbar" data-hci="Consistencia y Mapeo: Navegación superior fija con búsqueda y perfil.">
+    <div class="topbar-inner">
+      <div class="brand" role="button" tabindex="0" data-nav="segmento1" title="Ir al inicio">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span class="brand-name">ConectaEventos</span>
+      </div>
+
+      <!-- Opciones de navegación ubicadas arriba en una sección -->
+      <nav class="top-nav" aria-label="Navegación principal de segmentos">
+        <button class="nav-btn active" data-nav="segmento1" type="button">
+          1. Organizadores
+        </button>
+        <button class="nav-btn" data-nav="crear-evento" type="button">
+          + Crear Evento
+        </button>
+        <button class="nav-btn" data-nav="segmento2" type="button">
+          2. Oportunidades
+        </button>
+        <button class="nav-btn" data-nav="segmento3" type="button">
+          3. Nuevos Talentos
+        </button>
+      </nav>
+
+      <!-- Barra de búsqueda con lupa y placeholder "Buscar..." + Perfil + Utilidades HCI -->
+      <div class="topbar-actions">
+        <div class="search-box" data-hci="Opciones múltiples y Autonomía: Búsqueda instantánea en tiempo real.">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="global-search"
+            placeholder="Buscar..."
+            aria-label="Buscar eventos, habilidades o talentos"
+          />
+        </div>
+
+        <button
+          type="button"
+          id="btn-low-latency"
+          class="icon-pill-btn"
+          title="Activar/Desactivar modo de baja latencia"
+          data-hci="Inclusión (Baja latencia): Reduce carga visual y animaciones para conexiones lentas."
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>Baja latencia: OFF</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-hci-guide"
+          class="icon-pill-btn"
+          title="Mostrar u ocultar guía de principios HCI aplicados"
+          data-hci="Ayuda y documentación: Muestra cómo se aplica cada principio HCI."
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Principios HCI</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-open-profile"
+          class="profile-icon-btn"
+          aria-label="Abrir perfil de usuario"
+          title="Mi Perfil (Actualizar habilidades)"
+          data-hci="Múltiples puertas de entrada: Acceso rápido al perfil desde la barra superior."
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       VISIBILIDAD DEL ESTADO DEL SISTEMA (FEEDBACK INMEDIATO)
+  ====================================================================== -->
+  <div class="status-bar" role="status" aria-live="polite" data-hci="Usabilidad (Visibilidad del estado del sistema): Informa cada acción en tiempo real.">
+    <div class="container status-bar-inner">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="system-status-text">Sistema listo. Modo local activo (0 ms de latencia de red).</span>
+      <span id="active-user-summary" class="status-profile-tag">Perfil actual: Ana Torres (UX Design, JavaScript)</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PANEL DESPLEGABLE DE PRINCIPIOS HCI POR SEGMENTO
+  ====================================================================== -->
+  <section id="hci-principles-drawer" class="hci-drawer hidden" aria-label="Matriz de Principios HCI">
+    <div class="container">
+      <div class="hci-drawer-header">
+        <h2>Aplicación de Principios HCI en los 3 Segmentos</h2>
+        <button type="button" id="btn-close-hci" class="btn-outline-sm">Cerrar guía</button>
+      </div>
+      <div class="hci-grid">
+        <article class="hci-card">
+          <h3>1. Principios de Información</h3>
+          <ul>
+            <li><strong>Objetos:</strong> Tarjetas de eventos, perfiles y publicaciones encapsuladas con datos claros.</li>
+            <li><strong>Divulgación de información:</strong> Resumen breve visible y detalle completo al pulsar <em>"Más información"</em>.</li>
+            <li><strong>Múltiples puertas de entrada:</strong> Acceso a creación de eventos, perfil y filtros desde el menú superior y acciones contextuales.</li>
+          </ul>
+        </article>
+        <article class="hci-card">
+          <h3>2. Principios de Interacción</h3>
+          <ul>
+            <li><strong>Autonomía:</strong> Control total para omitir/repetir el tutorial, activar IA simulada o restablecer filtros.</li>
+            <li><strong>Mapeo:</strong> Estructura espacial intuitiva (avatar arriba-izquierda, similitud arriba-derecha, acción abajo-derecha).</li>
+            <li><strong>Consistencia:</strong> Paleta Blanco/Verde/Celeste uniforme y controles predecibles en las 4 vistas.</li>
+          </ul>
+        </article>
+        <article class="hci-card">
+          <h3>3. Principios de Inclusión</h3>
+          <ul>
+            <li><strong>Contexto (Baja latencia):</strong> Interruptor de baja latencia + filtrado instantáneo en memoria sin recargas.</li>
+            <li><strong>Agregar valor:</strong> Cálculo automático del % de similitud y asistente IA explicable.</li>
+            <li><strong>Opciones múltiples:</strong> Búsqueda libre, checkboxes rápidos, asistencia IA o exploración manual.</li>
+          </ul>
+        </article>
+        <article class="hci-card">
+          <h3>4. Principios de Usabilidad</h3>
+          <ul>
+            <li><strong>Ayuda y documentación:</strong> Tutorial interactivo de 5 ventanas en Segmento 1 y guía HCI integrada.</li>
+            <li><strong>Visibilidad del estado:</strong> Barra superior de estado del sistema tras crear, filtrar o postular.</li>
+            <li><strong>Diseño simple y minimalista:</strong> 60% blanco limpio, sin barras laterales ni sobrecarga visual.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CONTENIDO PRINCIPAL (4 PANTALLAS: 3 SEGMENTOS + CREACIÓN DE EVENTOS)
+  ====================================================================== -->
+  <main class="container main-content">
+
+    <!-- -------------------------------------------------------------------
+         PANTALLA 1: SEGMENTO 1 — ORGANIZADORES DE EVENTOS
+    -------------------------------------------------------------------- -->
+    <section id="screen-segmento1" class="screen active" aria-labelledby="title-seg1">
+      <div class="section-header">
+        <div>
+          <span class="segment-tag">Segmento 1 · Organizadores</span>
+          <h1 id="title-seg1">Panel de Gestión de Eventos Publicados</h1>
+          <p class="section-subtitle">
+            Publica convocatorias con habilidades requeridas y segmento objetivo para conectar con los perfiles ideales.
+          </p>
+        </div>
+        <div class="header-cta-group">
+          <button
+            type="button"
+            id="btn-reopen-tutorial"
+            class="btn-secondary"
+            data-hci="Ayuda y documentación: Tutorial guiado de máximo 5 ventanas."
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>Tutorial (5 pasos)</span>
+          </button>
+          <button
+            type="button"
+            class="btn-accent"
+            data-nav="crear-evento"
+            data-hci="Múltiples puertas de entrada: Acceso directo a la pantalla de creación."
+          >
+            + Publicar Nuevo Evento
+          </button>
+        </div>
+      </div>
+
+      <!-- Resumen rápido de estado del organizador -->
+      <div class="kpi-strip" data-hci="Visibilidad del estado del sistema: Métricas inmediatas de eventos activos.">
+        <div class="kpi-box">
+          <span class="kpi-label">Eventos Publicados</span>
+          <strong id="kpi-total-events" class="kpi-value">4</strong>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Postulantes Compatibles</span>
+          <strong id="kpi-total-applicants" class="kpi-value">68</strong>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Similitud Promedio</span>
+          <strong class="kpi-value">86%</strong>
+        </div>
+      </div>
+
+      <!-- Lista de objetos de eventos del organizador -->
+      <div id="organizer-events-list" class="organizer-grid" data-hci="Objetos y Divulgación: Cada evento es un objeto manipulable con estado visible.">
+        <!-- Renderizado dinámicamente desde script.js -->
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         PANTALLA ADICIONAL: CREACIÓN DE EVENTOS
+    -------------------------------------------------------------------- -->
+    <section id="screen-crear-evento" class="screen" aria-labelledby="title-crear">
+      <div class="section-header">
+        <div>
+          <span class="segment-tag">Creación y Configuración</span>
+          <h1 id="title-crear">Publicar Nuevo Evento</h1>
+          <p class="section-subtitle">
+            Define la descripción, habilidades clave, segmento objetivo y reglas previas antes de publicar.
+          </p>
+        </div>
+        <button type="button" class="btn-secondary" data-nav="segmento1">
+          ← Volver a Organizadores
+        </button>
+      </div>
+
+      <form id="create-event-form" class="form-card" data-hci="Mapeo y Consistencia: Formulario estructurado de izquierda a derecha.">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ev-title">Título del evento *</label>
+            <input type="text" id="ev-title" required placeholder="Ej. Hackathon de Innovación UX & IA 2026" />
+          </div>
+
+          <div class="form-group">
+            <label for="ev-segment">Segmento objetivo *</label>
+            <select id="ev-segment" required>
+              <option value="Oportunistas y Networking">Oportunistas y Networking</option>
+              <option value="Nuevos Talentos">Nuevos Talentos</option>
+              <option value="Ambos Segmentos">Ambos Segmentos (Oportunidades + Talento)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-date">Fecha del evento *</label>
+            <input type="date" id="ev-date" required value="2026-12-20" />
+          </div>
+
+          <div class="form-group">
+            <label for="ev-modality">Modalidad *</label>
+            <select id="ev-modality" required>
+              <option value="Presencial">Presencial</option>
+              <option value="Remoto">Remoto</option>
+              <option value="Híbrido">Híbrido</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ev-short-desc">Breve descripción del evento (visible en el muro principal) *</label>
+          <input
+            type="text"
+            id="ev-short-desc"
+            maxlength="160"
+            required
+            placeholder="Resumen conciso en máximo 160 caracteres para la tarjeta del feed..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="ev-full-desc">Descripción completa y agenda (divulgación al pulsar "Más información") *</label>
+          <textarea
+            id="ev-full-desc"
+            rows="3"
+            required
+            placeholder="Detalla objetivos, beneficios para los asistentes, agenda y requisitos..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">Habilidades requeridas (calculan el % de similitud) *</span>
+          <div class="checkbox-pills" id="ev-skills-group">
+            <label class="check-chip"><input type="checkbox" value="UX Design" checked /> UX Design</label>
+            <label class="check-chip"><input type="checkbox" value="JavaScript" checked /> JavaScript</label>
+            <label class="check-chip"><input type="checkbox" value="Gestión de Proyectos" /> Gestión de Proyectos</label>
+            <label class="check-chip"><input type="checkbox" value="Marketing Digital" /> Marketing Digital</label>
+            <label class="check-chip"><input type="checkbox" value="Análisis de Datos" /> Análisis de Datos</label>
+            <label class="check-chip"><input type="checkbox" value="Inteligencia Artificial" /> Inteligencia Artificial</label>
+          </div>
+        </div>
+
+        <!-- Opciones de configuración previa en Checkboxes (sincronizables con Segmento 3) -->
+        <div class="config-box" data-hci="Autonomía y Opciones múltiples: Reglas configurables mediante checkboxes antes de crear.">
+          <h3>Configuración del evento antes de crear</h3>
+          <div class="checkbox-grid">
+            <label class="check-item">
+              <input type="checkbox" id="cfg-min-sim" checked />
+              <span>Priorizar perfiles con similitud mayor al 75%</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="cfg-fast-apply" checked />
+              <span>Habilitar postulación rápida en 1 clic</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="cfg-notify-talent" />
+              <span>Notificar automáticamente a Nuevos Talentos compatibles</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="cfg-express-interview" />
+              <span>Incluir rondas de entrevista express de 15 min</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" data-nav="segmento1">Cancelar</button>
+          <button type="submit" class="btn-accent">Publicar Evento Ahora</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         PANTALLA 2: SEGMENTO 2 — BÚSQUEDA DE OPORTUNIDADES (FEED TIPO FACEBOOK)
+    -------------------------------------------------------------------- -->
+    <section id="screen-segmento2" class="screen" aria-labelledby="title-seg2">
+      <div class="section-header">
+        <div>
+          <span class="segment-tag">Segmento 2 · Búsqueda de Oportunidades</span>
+          <h1 id="title-seg2">Eventos Recomendados Según tu Perfil</h1>
+          <p class="section-subtitle">
+            Actualiza tus habilidades para recalcular en vivo el porcentaje de similitud en la esquina superior derecha de cada publicación.
+          </p>
+        </div>
+
+        <!-- Botón de IA Simulada para ayudar a filtrar eventos -->
+        <div class="header-cta-group">
+          <button
+            type="button"
+            id="btn-toggle-ai"
+            class="btn-accent"
+            data-hci="Agregar valor y Opciones múltiples: Asistente IA simulado para filtrar oportunidades."
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+            </svg>
+            <span>Asistente IA (Filtrar)</span>
+          </button>
+          <button type="button" class="btn-secondary" id="btn-edit-profile-inline">
+            Actualizar Perfil
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra rápida de habilidades del perfil (recalcula similitud al instante) -->
+      <div class="profile-strip" data-hci="Visibilidad del estado y Autonomía: Edita tus habilidades y observa cómo cambia el % de similitud.">
+        <span class="strip-title">Tus habilidades activas:</span>
+        <div id="quick-profile-skills" class="checkbox-pills">
+          <!-- Sincronizado desde script.js -->
+        </div>
+      </div>
+
+      <!-- Panel de IA Simulada (oculto por defecto hasta pulsar el icono de IA) -->
+      <div id="ai-assistant-panel" class="ai-panel hidden" role="region" aria-label="Asistente de IA Simulada">
+        <div class="ai-panel-header">
+          <div class="ai-title-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+            </svg>
+            <strong>Asistente IA de Filtrado (Simulación)</strong>
+          </div>
+          <button type="button" id="btn-close-ai" class="btn-outline-sm">Cerrar IA</button>
+        </div>
+        <p class="ai-help-text">
+          Selecciona un criterio inteligente o escribe lo que buscas para que la IA filtre los eventos con mayor afinidad:
+        </p>
+        <div class="ai-presets">
+          <button type="button" class="ai-chip" data-ai-preset="high-match">Alta similitud (&ge; 80%)</button>
+          <button type="button" class="ai-chip" data-ai-preset="remote">Eventos Remotos / Híbridos</button>
+          <button type="button" class="ai-chip" data-ai-preset="networking">Networking y Oportunidades</button>
+          <button type="button" class="ai-chip" data-ai-preset="reset">Mostrar todos</button>
+        </div>
+        <div class="ai-prompt-row">
+          <input
+            type="text"
+            id="ai-prompt-input"
+            placeholder="Ej. Eventos de diseño UX o programación con alta coincidencia..."
+            aria-label="Consulta para asistente IA simulado"
+          />
+          <button type="button" id="btn-run-ai" class="btn-accent">Filtrar con IA</button>
+        </div>
+        <p id="ai-feedback-msg" class="ai-feedback">
+          IA lista: Mostrando todos los eventos ordenados por porcentaje de similitud con tu perfil.
+        </p>
+      </div>
+
+      <!-- Muro de publicaciones tipo Facebook -->
+      <div
+        id="opportunities-feed"
+        class="fb-feed"
+        data-hci="Mapeo y Divulgación: Foto arriba-izquierda, similitud arriba-derecha, Más información abajo-derecha."
+      >
+        <!-- Tarjetas estilo Facebook generadas dinámicamente por script.js -->
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         PANTALLA 3: SEGMENTO 3 — BÚSQUEDA DE NUEVOS TALENTOS (RÁPIDA Y SIMPLE)
+    -------------------------------------------------------------------- -->
+    <section id="screen-segmento3" class="screen" aria-labelledby="title-seg3">
+      <div class="section-header">
+        <div>
+          <span class="segment-tag">Segmento 3 · Búsqueda de Nuevos Talentos</span>
+          <h1 id="title-seg3">Filtrado Rápido de Eventos y Participantes</h1>
+          <p class="section-subtitle">
+            Interfaz simplificada de alta velocidad para filtrar talentos, revisar eventos y preconfigurar convocatorias con checkboxes.
+          </p>
+        </div>
+        <button type="button" id="btn-reset-seg3" class="btn-secondary">
+          Limpiar filtros rápidos
+        </button>
+      </div>
+
+      <!-- Panel de Checkboxes: Filtro rápido + Configuración de eventos antes de crear -->
+      <div class="talent-control-grid">
+        <div class="control-card" data-hci="Diseño simple y minimalista: Filtrado instantáneo en 1 clic mediante checkboxes.">
+          <h2>1. Filtro Rápido (Eventos y Participantes)</h2>
+          <div class="checkbox-grid">
+            <label class="check-item">
+              <input type="checkbox" id="chk-t-high" />
+              <span>Solo compatibilidad alta (&ge; 80%)</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk-t-immediate" />
+              <span>Disponibilidad inmediata</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk-t-portfolio" />
+              <span>Con portafolio / proyectos verificados</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk-t-remote" />
+              <span>Modalidad Remota o Híbrida</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-card" data-hci="Autonomía y Múltiples puertas: Configura reglas en checkbox y crea el evento al instante.">
+          <h2>2. Configurar Evento de Talento antes de Crear</h2>
+          <div class="checkbox-grid">
+            <label class="check-item">
+              <input type="checkbox" id="pre-cfg-sim" checked />
+              <span>Filtro automático &gt; 75% similitud</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="pre-cfg-fast" checked />
+              <span>Postulación rápida en 1 clic</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="pre-cfg-notify" checked />
+              <span>Alerta inmediata a talentos</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="pre-cfg-interview" />
+              <span>Entrevista express de 15 min</span>
+            </label>
+          </div>
+          <div class="control-card-footer">
+            <button type="button" id="btn-create-from-talent" class="btn-accent">
+              Aplicar configuración y Crear Evento →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista dividida simple: Participantes (Talentos) + Eventos de Reclutamiento -->
+      <div class="talent-split-view">
+        <div>
+          <h2 class="subsection-title">Participantes / Talentos Disponibles (<span id="talent-count">0</span>)</h2>
+          <div id="talents-list" class="simple-list">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+        <div>
+          <h2 class="subsection-title">Eventos Activos para Captación (<span id="talent-events-count">0</span>)</h2>
+          <div id="talent-events-list" class="simple-list">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       VENTANA EMERGENTE TUTORIAL — SEGMENTO 1 (MÁXIMO 5 VENTANAS)
+  ====================================================================== -->
+  <div id="tutorial-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+    <div class="modal-box tutorial-box">
+      <div class="modal-header">
+        <span id="tut-step-badge" class="step-badge">Ventana 1 de 5</span>
+        <button type="button" id="btn-close-tutorial" class="btn-outline-sm" aria-label="Cerrar tutorial">✕</button>
+      </div>
+      <h2 id="tut-title">1. Barra de Navegación Superior y Buscador</h2>
+      <p id="tut-body">
+        Desde la barra superior puedes cambiar entre Organizadores, Crear Evento, Oportunidades y Nuevos Talentos, además de usar el buscador con lupa en tiempo real.
+      </p>
+      <div class="tutorial-dots" id="tut-dots" aria-hidden="true"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-tut-prev" class="btn-secondary">Anterior</button>
+        <button type="button" id="btn-tut-next" class="btn-accent">Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL "MÁS INFORMACIÓN" DE PUBLICACIÓN TIPO FACEBOOK (DIVULGACIÓN)
+  ====================================================================== -->
+  <div id="event-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-ev-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="detail-ev-similarity" class="fb-similarity-badge">90% Similitud</span>
+        <button type="button" id="btn-close-detail" class="btn-outline-sm" aria-label="Cerrar detalle">✕</button>
+      </div>
+      <h2 id="detail-ev-title">Título del Evento</h2>
+      <p id="detail-ev-organizer" class="detail-meta">Organizado por...</p>
+      <p id="detail-ev-desc" class="detail-body">Descripción completa...</p>
+      <div id="detail-ev-skills" class="tag-row"></div>
+      <div id="detail-ev-match-reason" class="match-reason-box"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-close-detail-2" class="btn-secondary">Cerrar</button>
+        <button type="button" id="btn-join-event" class="btn-accent">Participar / Reunirme</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DE PERFIL DE USUARIO (ACTUALIZACIÓN DE HABILIDADES)
+  ====================================================================== -->
+  <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="profile-modal-title">Mi Perfil y Preferencias</h2>
+        <button type="button" id="btn-close-profile" class="btn-outline-sm" aria-label="Cerrar perfil">✕</button>
+      </div>
+      <form id="profile-form">
+        <div class="form-group">
+          <label for="prof-name">Nombre completo</label>
+          <input type="text" id="prof-name" required value="Ana Torres" />
+        </div>
+        <div class="form-group">
+          <label for="prof-role">Rol profesional</label>
+          <input type="text" id="prof-role" required value="Diseñadora UX & Desarrolladora Front-End" />
+        </div>
+        <div class="form-group">
+          <span class="field-label">Selecciona tus habilidades para calcular la similitud:</span>
+          <div class="checkbox-pills" id="modal-profile-skills">
+            <!-- Sincronizado con script.js -->
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-profile" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-accent">Guardar y Recalcular Similitud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PIE DE PÁGINA (OBJETOS SIN FUNCIONALIDAD SEGÚN REQUERIMIENTO)
+  ====================================================================== -->
+  <footer class="site-footer" aria-label="Pie de página institucional">
+    <div class="container footer-grid">
+      <div>
+        <strong class="footer-brand">ConectaEventos</strong>
+        <p class="footer-note">Plataforma de conexión entre organizadores, oportunidades profesionales y nuevos talentos.</p>
+      </div>
+
+      <div>
+        <h3>Institucional</h3>
+        <ul class="footer-links">
+          <li><span class="static-footer-item" aria-disabled="true">Libro de Reclamaciones</span></li>
+          <li><span class="static-footer-item" aria-disabled="true">Nosotros</span></li>
+          <li><span class="static-footer-item" aria-disabled="true">Contáctanos</span></li>
+          <li><span class="static-footer-item" aria-disabled="true">Términos y Condiciones</span></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Redes Sociales</h3>
+        <ul class="footer-links">
+          <li><span class="static-footer-item" aria-disabled="true">Instagram: @conectaeventos_pe</span></li>
+          <li><span class="static-footer-item" aria-disabled="true">Facebook: /ConectaEventosOficial</span></li>
+          <li><span class="static-footer-item" aria-disabled="true">LinkedIn: /company/conecta-talentos</span></li>
+          <li><span class="static-footer-item" aria-disabled="true">X (Twitter): @red_oportunidades</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 ConectaEventos — Prototipo académico HCI. Enlaces informativos sin funcionalidad.</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
